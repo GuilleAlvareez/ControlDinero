@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import CashoutModal from './CashoutModal.jsx';
+import EditarApuestaModal from './EditarApuestaModal.jsx';
 import {
   ESTADOS, MESES, balanceApuesta, sumaBalance, formatEur, formatSigned, signClass,
 } from '../utils.js';
@@ -8,6 +9,8 @@ export default function ApuestasPorMes({ apuestas, onActualizar, onEliminar }) {
   const [abiertos, setAbiertos] = useState({});
   const [cashoutDe, setCashoutDe] = useState(null); // apuesta cuyo cashout se está editando
   const cerrarModal = useCallback(() => setCashoutDe(null), []);
+  const [editando, setEditando] = useState(null); // apuesta abierta en el editor
+  const cerrarEditor = useCallback(() => setEditando(null), []);
 
   const cambiarEstado = (a, estado) => {
     if (estado === 'cashout') setCashoutDe(a); // primero pedimos el importe retirado
@@ -93,15 +96,24 @@ export default function ApuestasPorMes({ apuestas, onActualizar, onEliminar }) {
                       <span className={`ap-bal ${signClass(b)}`}>
                         {a.estado === 'pendiente' ? '—' : formatSigned(b)}
                       </span>
-                      <button
-                        className="btn-del"
-                        aria-label="Eliminar"
-                        onClick={() => {
-                          if (confirm(`¿Eliminar la apuesta "${a.partido}"?`)) onEliminar(a.id);
-                        }}
-                      >
-                        ✕
-                      </button>
+                      <div className="ap-acciones">
+                        <button
+                          className="btn-icon"
+                          aria-label={`Editar ${a.partido}`}
+                          onClick={() => setEditando(a)}
+                        >
+                          ✎
+                        </button>
+                        <button
+                          className="btn-icon btn-del"
+                          aria-label={`Eliminar ${a.partido}`}
+                          onClick={() => {
+                            if (confirm(`¿Eliminar la apuesta "${a.partido}"?`)) onEliminar(a.id);
+                          }}
+                        >
+                          ✕
+                        </button>
+                      </div>
                     </li>
                   );
                 })}
@@ -110,6 +122,10 @@ export default function ApuestasPorMes({ apuestas, onActualizar, onEliminar }) {
           </section>
         );
       })}
+
+      {editando && (
+        <EditarApuestaModal apuesta={editando} onGuardar={onActualizar} onCerrar={cerrarEditor} />
+      )}
 
       {cashoutDe && (
         <CashoutModal

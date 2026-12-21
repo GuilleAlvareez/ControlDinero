@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import { useCierreFondo } from '../useCierreFondo.js';
 import { formatEur, formatSigned, parseDecimal, signClass } from '../utils.js';
 
 /** Pregunta el importe retirado al cerrar una apuesta con cashout. */
 export default function CashoutModal({ apuesta, onConfirmar, onCancelar }) {
   const [valor, setValor] = useState(apuesta.retirado != null ? String(apuesta.retirado).replace('.', ',') : '');
   const inputRef = useRef(null);
+  const fondo = useCierreFondo(onCancelar);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -23,13 +25,12 @@ export default function CashoutModal({ apuesta, onConfirmar, onCancelar }) {
   };
 
   return (
-    <div className="modal-backdrop" onClick={onCancelar}>
+    <div className="modal-backdrop" {...fondo}>
       <form
         className="modal form"
         role="dialog"
         aria-modal="true"
         aria-labelledby="cashout-titulo"
-        onClick={(e) => e.stopPropagation()}
         onSubmit={submit}
       >
         <h2 id="cashout-titulo">Cerrar con cashout</h2>

@@ -52,10 +52,13 @@ button { touch-action: manipulation; }
   display: flex;
   height: calc(var(--tabbar-h) + var(--safe-bottom));
   padding-bottom: var(--safe-bottom);
-  background: rgba(23, 27, 33, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--panel);
   border-top: 1px solid var(--border);
+}
+/* Relleno de seguridad: si iOS deja hueco bajo la barra, se pinta del mismo color */
+.tabs::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 100%;
+  height: 120px; background: var(--panel);
 }
 .tab {
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -124,11 +127,12 @@ button { touch-action: manipulation; }
 .estado.ganada { color: var(--pos); }
 .estado.perdida { color: var(--neg); }
 .estado.pendiente { color: var(--pend); }
-.btn-del {
-  grid-area: del; justify-self: end;
+.ap-acciones { grid-area: del; justify-self: end; display: flex; gap: 2px; }
+.btn-icon {
   background: none; border: none; color: var(--muted); cursor: pointer;
-  width: 40px; height: 40px; border-radius: 8px;
+  width: 40px; height: 40px; border-radius: 8px; font-size: 1rem;
 }
+.btn-icon:hover, .btn-icon:active { color: var(--accent); background: rgba(79, 140, 255, 0.12); }
 .btn-del:hover, .btn-del:active { color: var(--neg); background: var(--neg-bg); }
 
 /* Calendario */
@@ -181,6 +185,7 @@ button { touch-action: manipulation; }
   .total { flex-direction: row; align-items: baseline; gap: 8px; font-size: 0.95rem; }
   .total strong { font-size: 1.3rem; }
 
+  .tabs::after { display: none; }
   .tabs {
     position: static; height: auto; padding: 0; margin-bottom: 20px;
     background: none; backdrop-filter: none; -webkit-backdrop-filter: none;
@@ -268,6 +273,7 @@ button { touch-action: manipulation; }
 }
 .modal {
   width: 100%; max-width: 480px;
+  max-height: 92vh; overflow-y: auto; overscroll-behavior: contain;
   background: var(--panel); border: 1px solid var(--border);
   border-radius: 16px 16px 0 0;
   padding: 20px 16px calc(20px + var(--safe-bottom));
@@ -287,4 +293,18 @@ button { touch-action: manipulation; }
 @media (min-width: 720px) {
   .modal-backdrop { align-items: center; }
   .modal { border-radius: 16px; padding: 24px; }
+}
+
+/* ---------- App instalada en el iPhone (pantalla de inicio) ----------
+   Bug de WebKit: en modo standalone con status bar "black-translucent",
+   "position: fixed; bottom: 0" queda por encima del borde real de la pantalla
+   (deja un hueco del alto de la barra de estado). 100vh sí mide la pantalla
+   completa, así que anclamos la barra desde arriba. */
+@media (max-width: 719px) {
+  html.standalone, html.standalone body { min-height: 100vh; }
+  html.standalone .tabs {
+    top: calc(100vh - var(--tabbar-h) - var(--safe-bottom));
+    bottom: auto;
+  }
+  html.standalone .modal-backdrop { bottom: auto; height: 100vh; }
 }

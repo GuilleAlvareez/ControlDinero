@@ -62,7 +62,9 @@ export function useApuestas(userId) {
     if (error) {
       setApuestas(antes);
       setError(`No se pudo guardar el cambio: ${error.message}`);
+      return { error: error.message };
     }
+    return { error: null };
   };
 
   const eliminar = async (id) => {
