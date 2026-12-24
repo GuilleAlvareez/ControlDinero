@@ -6,8 +6,8 @@ const VACIO = { partido: '', cuota: '', importe: '', estado: 'pendiente', retira
 const aTexto = (n) => (n == null ? '' : String(n).replace('.', ','));
 
 /** Pasa una apuesta guardada a los valores (texto) del formulario. */
-function aFormulario(a) {
-  if (!a) return { ...VACIO, fecha: hoyISO() };
+function aFormulario(a, fecha) {
+  if (!a) return { ...VACIO, fecha };
   return {
     partido: a.partido,
     cuota: aTexto(a.cuota),
@@ -25,6 +25,7 @@ function aFormulario(a) {
 export default function ApuestaForm({
   titulo,
   inicial = null,
+  fechaInicial = hoyISO(),
   textoBoton,
   onGuardar,
   onCancelar,
@@ -33,7 +34,7 @@ export default function ApuestaForm({
   className = 'form',
   ...rest
 }) {
-  const [form, setForm] = useState(() => aFormulario(inicial));
+  const [form, setForm] = useState(() => aFormulario(inicial, fechaInicial));
   const [ok, setOk] = useState(false);
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);

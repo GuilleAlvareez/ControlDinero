@@ -6,11 +6,19 @@ import Login from './components/Login.jsx';
 import NuevaApuesta from './components/NuevaApuesta.jsx';
 import ApuestasPorMes from './components/ApuestasPorMes.jsx';
 import Calendario from './components/Calendario.jsx';
+import Estadisticas from './components/Estadisticas.jsx';
+
+const IconoGrafica = (
+  <svg width="1em" height="1em" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M2 12l4-5 3 3 5-7" />
+  </svg>
+);
 
 const TABS = [
   { id: 'nueva', label: 'Añadir', icon: '＋' },
   { id: 'meses', label: 'Por mes', icon: '☰' },
   { id: 'calendario', label: 'Calendario', icon: '▦' },
+  { id: 'stats', label: 'Estadísticas', icon: IconoGrafica },
 ];
 
 export default function App() {
@@ -78,7 +86,15 @@ function Principal({ user }) {
             {tab === 'meses' && (
               <ApuestasPorMes apuestas={apuestas} onActualizar={actualizar} onEliminar={eliminar} />
             )}
-            {tab === 'calendario' && <Calendario apuestas={apuestas} />}
+            {tab === 'calendario' && (
+              <Calendario
+                apuestas={apuestas}
+                onAñadir={añadir}
+                onActualizar={actualizar}
+                onEliminar={eliminar}
+              />
+            )}
+            {tab === 'stats' && <Estadisticas apuestas={apuestas} />}
           </>
         )}
       </main>

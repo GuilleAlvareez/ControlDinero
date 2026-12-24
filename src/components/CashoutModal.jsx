@@ -1,19 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { useCierreFondo } from '../useCierreFondo.js';
+import Modal from './Modal.jsx';
 import { formatEur, formatSigned, parseDecimal, signClass } from '../utils.js';
 
 /** Pregunta el importe retirado al cerrar una apuesta con cashout. */
 export default function CashoutModal({ apuesta, onConfirmar, onCancelar }) {
   const [valor, setValor] = useState(apuesta.retirado != null ? String(apuesta.retirado).replace('.', ',') : '');
   const inputRef = useRef(null);
-  const fondo = useCierreFondo(onCancelar);
 
-  useEffect(() => {
-    inputRef.current?.focus();
-    const onKey = (e) => e.key === 'Escape' && onCancelar();
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onCancelar]);
+  useEffect(() => inputRef.current?.focus(), []);
 
   const retirado = parseDecimal(valor);
   const valido = retirado >= 0;
@@ -25,7 +19,7 @@ export default function CashoutModal({ apuesta, onConfirmar, onCancelar }) {
   };
 
   return (
-    <div className="modal-backdrop" {...fondo}>
+    <Modal onCerrar={onCancelar}>
       <form
         className="modal form"
         role="dialog"
@@ -64,6 +58,6 @@ export default function CashoutModal({ apuesta, onConfirmar, onCancelar }) {
           <button type="submit" className="btn-primary" disabled={!valido}>Guardar cashout</button>
         </div>
       </form>
-    </div>
+    </Modal>
   );
 }

@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
+import DiaModal from './DiaModal.jsx';
 import {
-  MESES, sumaBalance, toISO, hoyISO, formatSigned, formatSignedCompact, signClass,
+  MESES, sumaBalance, toISO, hoyISO, formatFechaLarga, formatSigned, formatSignedCompact, signClass,
 } from '../utils.js';
 
 const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
-export default function Calendario({ apuestas }) {
+export default function Calendario({ apuestas, onAñadir, onActualizar, onEliminar }) {
   const hoy = new Date();
   const [vista, setVista] = useState({ y: hoy.getFullYear(), m: hoy.getMonth() });
+  const [diaAbierto, setDiaAbierto] = useState(null); // fecha ISO del día en detalle
 
   // fecha ISO -> lista de apuestas
   const porDia = useMemo(() => {
@@ -56,15 +58,19 @@ export default function Calendario({ apuestas }) {
           const pendientes = (lista?.length ?? 0) - resueltas.length;
           const bal = sumaBalance(resueltas);
           const cls = resueltas.length ? `dia-${signClass(bal)}` : '';
-          const title = lista
-            ? lista.map((a) => `${a.partido} (${a.estado})`).join('\n')
-            : undefined;
+          const etiqueta = [
+            formatFechaLarga(iso),
+            lista ? `${lista.length} apuesta(s)` : 'sin apuestas',
+            resueltas.length > 0 && `balance ${formatSigned(bal)}`,
+            pendientes > 0 && `${pendientes} pendiente(s)`,
+          ].filter(Boolean).join(', ');
 
           return (
-            <div
+            <button
               key={iso}
               className={`cal-cell ${cls} ${iso === hoyStr ? 'today' : ''}`}
-              title={title}
+              onClick={() => setDiaAbierto(iso)}
+              aria-label={etiqueta}
             >
               <span className="cal-num">{d}</span>
               {resueltas.length > 0 && (
@@ -74,14 +80,23 @@ export default function Calendario({ apuestas }) {
                 </span>
               )}
               {pendientes > 0 && (
-                <span className="cal-pend" aria-label={`${pendientes} pendiente(s)`}>
-                  {pendientes} pend.
-                </span>
+                <span className="cal-pend">{pendientes} pend.</span>
               )}
-            </div>
+            </button>
           );
         })}
       </div>
+
+      {diaAbierto && (
+        <DiaModal
+          fecha={diaAbierto}
+          lista={porDia[diaAbierto] ?? []}
+          onAñadir={onAñadir}
+          onActualizar={onActualizar}
+          onEliminar={onEliminar}
+          onCerrar={() => setDiaAbierto(null)}
+        />
+      )}
     </div>
   );
 }

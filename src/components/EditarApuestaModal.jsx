@@ -1,16 +1,8 @@
-import { useEffect } from 'react';
-import { useCierreFondo } from '../useCierreFondo.js';
 import ApuestaForm from './ApuestaForm.jsx';
+import Modal from './Modal.jsx';
 
 /** Modal para modificar todos los campos de una apuesta existente. */
 export default function EditarApuestaModal({ apuesta, onGuardar, onCerrar }) {
-  const fondo = useCierreFondo(onCerrar);
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onCerrar();
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onCerrar]);
-
   const guardar = async (datos) => {
     const res = await onGuardar(apuesta.id, datos);
     if (!res?.error) onCerrar();
@@ -18,7 +10,7 @@ export default function EditarApuestaModal({ apuesta, onGuardar, onCerrar }) {
   };
 
   return (
-    <div className="modal-backdrop" {...fondo}>
+    <Modal onCerrar={onCerrar}>
       <ApuestaForm
         className="modal form"
         role="dialog"
@@ -30,6 +22,6 @@ export default function EditarApuestaModal({ apuesta, onGuardar, onCerrar }) {
         onGuardar={guardar}
         onCancelar={onCerrar}
       />
-    </div>
+    </Modal>
   );
 }

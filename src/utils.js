@@ -42,6 +42,16 @@ export function toISO(year, monthIdx, day) {
   return `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
+const fechaLarga = new Intl.DateTimeFormat('es-ES', {
+  weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC',
+});
+
+/** "2026-12-05" -> "Sábado, 5 de diciembre" */
+export function formatFechaLarga(iso) {
+  const txt = fechaLarga.format(new Date(`${iso}T00:00:00Z`));
+  return txt[0].toUpperCase() + txt.slice(1);
+}
+
 const eur = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always' });
 
 export function formatEur(n) {
