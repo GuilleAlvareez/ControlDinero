@@ -116,7 +116,7 @@ button { touch-action: manipulation; }
   padding: 12px 14px; border-top: 1px solid var(--border);
 }
 .ap-main { grid-area: main; display: flex; flex-direction: column; min-width: 0; }
-.ap-partido { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-partido { font-weight: 500; overflow-wrap: anywhere; }
 .ap-sub { color: var(--muted); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
 .ap-bal { grid-area: bal; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 .estado {
@@ -349,6 +349,21 @@ button.cal-cell:active { filter: brightness(1.25); }
 @media (min-width: 720px) {
   .datos { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* ---------- Apuesta desde captura ---------- */
+.subir-captura { display: flex; flex-direction: column; gap: 10px; max-width: 480px; margin-bottom: 16px; }
+.subir-captura .btn-secundario { font-weight: 600; border-color: var(--accent); }
+.subir-captura .btn-secundario:disabled { opacity: 0.6; cursor: progress; }
+.separador { display: flex; align-items: center; gap: 10px; margin: 6px 0 0; color: var(--muted); font-size: 0.8rem; }
+.separador::before, .separador::after { content: ''; flex: 1; border-top: 1px solid var(--border); }
+.captura {
+  padding: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  background: var(--panel-2); height: 130px; flex: none; cursor: zoom-in;
+}
+.captura img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.captura.ampliada { height: auto; cursor: zoom-out; }
+.captura.ampliada img { height: auto; }
+.captura-aviso { margin: 0; color: var(--pend); font-size: 0.85rem; }
 
 /* ---------- App instalada en el iPhone (pantalla de inicio) ----------
    Bug de WebKit: en modo standalone con status bar "black-translucent",

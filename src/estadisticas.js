@@ -13,13 +13,20 @@ export function filtrarRango(apuestas, rango, hoy = hoyISO()) {
   return apuestas;
 }
 
-/** Rachas de ganadas/perdidas en orden cronológico. Los cashouts no suman ni cortan la racha. */
+// Palabra "Grupo" en el nombre del partido, sin distinguir mayúsculas ("Grupo A", "GRUPO 2"; no "Grupos")
+const ES_GRUPO = /\bgrupo(?!\p{L})/iu;
+
+/**
+ * Rachas de ganadas/perdidas en orden cronológico.
+ * Los cashouts y las apuestas de "Grupo" no suman ni cortan la racha.
+ */
 function calcularRachas(cronologicas) {
   let actual = { estado: null, n: 0 };
   let ganadas = 0;
   let perdidas = 0;
-  for (const { estado } of cronologicas) {
+  for (const { estado, partido } of cronologicas) {
     if (estado !== 'ganada' && estado !== 'perdida') continue;
+    if (ES_GRUPO.test(partido)) continue;
     actual = { estado, n: actual.estado === estado ? actual.n + 1 : 1 };
     if (estado === 'ganada') ganadas = Math.max(ganadas, actual.n);
     else perdidas = Math.max(perdidas, actual.n);

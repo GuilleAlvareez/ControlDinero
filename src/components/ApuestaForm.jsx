@@ -21,6 +21,7 @@ function aFormulario(a, fecha) {
 /**
  * Formulario de apuesta, usado para crear y para editar.
  * onGuardar(datos) debe devolver { error } (null si fue bien).
+ * children se muestra entre el título y los campos.
  */
 export default function ApuestaForm({
   titulo,
@@ -32,6 +33,7 @@ export default function ApuestaForm({
   limpiarAlGuardar = false,
   mensajeOk,
   className = 'form',
+  children,
   ...rest
 }) {
   const [form, setForm] = useState(() => aFormulario(inicial, fechaInicial));
@@ -76,6 +78,7 @@ export default function ApuestaForm({
   return (
     <form className={className} onSubmit={submit} {...rest}>
       {titulo && <h2 id={rest['aria-labelledby']}>{titulo}</h2>}
+      {children}
 
       <label>
         Partido
