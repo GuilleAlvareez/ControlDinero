@@ -34,6 +34,36 @@ function calcularRachas(cronologicas) {
   return { actual, ganadas, perdidas };
 }
 
+/** Yield (beneficio / apostado) y acierto (sin cashouts) de apuestas ya resueltas; null si no hay datos. */
+function rendimiento(resueltas) {
+  const apostado = resueltas.reduce((s, a) => s + a.importe, 0);
+  const beneficio = sumaBalance(resueltas);
+  const ganadas = resueltas.filter((a) => a.estado === 'ganada').length;
+  const perdidas = resueltas.filter((a) => a.estado === 'perdida').length;
+  return {
+    resueltas: resueltas.length,
+    ganadas,
+    perdidas,
+    apostado,
+    beneficio,
+    yield: apostado > 0 ? beneficio / apostado : null,
+    acierto: ganadas + perdidas > 0 ? ganadas / (ganadas + perdidas) : null,
+  };
+}
+
+/** Rendimiento de cada tipo de apuesta, de más a menos beneficio. Las que no tienen tipo (mercado null), al final. */
+function calcularPorMercado(resueltas) {
+  const grupos = new Map();
+  for (const a of resueltas) {
+    const mercado = a.mercado ?? null;
+    if (!grupos.has(mercado)) grupos.set(mercado, []);
+    grupos.get(mercado).push(a);
+  }
+  return [...grupos]
+    .map(([mercado, lista]) => ({ mercado, ...rendimiento(lista) }))
+    .sort((a, b) => (a.mercado === null) - (b.mercado === null) || b.beneficio - a.beneficio);
+}
+
 /**
  * Estadísticas de una lista de apuestas. Las pendientes no cuentan salvo en "pendientes".
  * Espera la lista en el orden de useApuestas (más recientes primero).
@@ -47,10 +77,7 @@ export function calcularEstadisticas(apuestas) {
     .reverse()
     .sort((a, b) => a.fecha.localeCompare(b.fecha));
 
-  const apostado = resueltas.reduce((s, a) => s + a.importe, 0);
-  const beneficio = sumaBalance(resueltas);
-  const ganadas = resueltas.filter((a) => a.estado === 'ganada').length;
-  const perdidas = resueltas.filter((a) => a.estado === 'perdida').length;
+  const total = rendimiento(resueltas);
 
   // Un punto por día con apuestas resueltas
   const porDia = [];
@@ -68,19 +95,14 @@ export function calcularEstadisticas(apuestas) {
   }
 
   return {
-    resueltas: resueltas.length,
-    ganadas,
-    perdidas,
-    cashouts: resueltas.length - ganadas - perdidas,
-    apostado,
-    beneficio,
-    yield: apostado > 0 ? beneficio / apostado : null,
-    acierto: ganadas + perdidas > 0 ? ganadas / (ganadas + perdidas) : null,
+    ...total,
+    cashouts: total.resueltas - total.ganadas - total.perdidas,
     cuotaMedia: resueltas.length
       ? resueltas.reduce((s, a) => s + a.cuota, 0) / resueltas.length
       : null,
     rachas: calcularRachas(resueltas),
     porDia,
+    porMercado: calcularPorMercado(resueltas),
     pendientes: { n: pendientes.length, importe: pendientes.reduce((s, a) => s + a.importe, 0) },
   };
 }

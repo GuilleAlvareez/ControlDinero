@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import GraficaBalance from './GraficaBalance.jsx';
 import { RANGOS, calcularEstadisticas, filtrarRango } from '../estadisticas.js';
-import { formatEur, formatSigned, signClass } from '../utils.js';
+import { MERCADOS, formatEur, formatSigned, signClass } from '../utils.js';
 
 const pct = new Intl.NumberFormat('es-ES', { style: 'percent', maximumFractionDigits: 1 });
 const pctSigno = new Intl.NumberFormat('es-ES', {
@@ -82,6 +82,32 @@ export default function Estadisticas({ apuestas }) {
               detalle={`Mejor: ${enGanadas(mejorRacha)}. Peor: ${enPerdidas(peorRacha)}`}
             />
           </dl>
+
+          {s.porMercado.some((m) => m.mercado !== null) && (
+            <section className="stats-tabla">
+              <h2 className="stats-titulo">Por tipo de apuesta</h2>
+              <table>
+                <thead>
+                  <tr><th>Tipo</th><th>Yield</th><th>Balance</th></tr>
+                </thead>
+                <tbody>
+                  {s.porMercado.map((m) => (
+                    <tr key={m.mercado ?? 'sin'}>
+                      <td>
+                        {m.mercado ? MERCADOS[m.mercado] ?? m.mercado : 'Sin tipo'}
+                        <div className="dato-detalle">
+                          {plural(m.resueltas, 'apuesta', 'apuestas')}
+                          {m.acierto != null && ` · ${pct.format(m.acierto)} de acierto`}
+                        </div>
+                      </td>
+                      <td>{pctSigno.format(m.yield)}</td>
+                      <td className={signClass(m.beneficio)}>{formatSigned(m.beneficio)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
 
           <details className="stats-tabla">
             <summary>Ver el balance día a día</summary>

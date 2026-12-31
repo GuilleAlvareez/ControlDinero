@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from './supabase.js';
 
-const CAMPOS = 'id, fecha, partido, cuota, importe, estado, retirado';
+const CAMPOS = 'id, fecha, partido, cuota, importe, estado, retirado, mercado, selecciones';
 
 // numeric de Postgres puede llegar como string: lo normalizamos a número
 const normalizar = (a) => ({

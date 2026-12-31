@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js';
+import { MERCADOS } from './utils.js';
 
 const MAX_PIXELES = 2_500_000; // suficiente para leer el texto; más solo encarece y ralentiza
 
@@ -34,7 +35,8 @@ const positivo = (n, min) => (typeof n === 'number' && n > min ? n : null);
 
 /**
  * Lee la captura de una apuesta.
- * Devuelve { error } o { imagen, datos: { partido, cuota, importe } }, con null en lo que no se haya podido leer.
+ * Devuelve { error } o { imagen, datos: { partido, cuota, importe, mercado, selecciones } },
+ * con null en lo que no se haya podido leer (selecciones: lista vacía).
  */
 export async function leerCaptura(archivo) {
   let imagen;
@@ -55,5 +57,6 @@ export async function leerCaptura(archivo) {
   if (!data.es_apuesta || Object.values(datos).every((v) => v === null)) {
     return { error: 'No se ha encontrado ninguna apuesta en la imagen.' };
   }
-  return { imagen, datos };
+  const mercado = Object.hasOwn(MERCADOS, data.mercado ?? '') ? data.mercado : null;
+  return { imagen, datos: { ...datos, mercado, selecciones: data.selecciones ?? [] } };
 }

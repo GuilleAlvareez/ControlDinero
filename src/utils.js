@@ -5,6 +5,19 @@ export const ESTADOS = {
   cashout: 'Cashout',
 };
 
+// Tipos de apuesta (columna "mercado", opcional). La función leer-captura usa las mismas claves.
+export const MERCADOS = {
+  ganador: 'Ganador',
+  goles: 'Goles',
+  ambos_marcan: 'Ambos marcan',
+  corners: 'Córners',
+  tarjetas: 'Tarjetas',
+  handicap: 'Hándicap',
+  jugador: 'Jugador',
+  combinada: 'Combinada',
+  otros: 'Otros',
+};
+
 export const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',

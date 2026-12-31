@@ -1,7 +1,11 @@
 import { useState } from 'react';
-import { ESTADOS, hoyISO, formatEur, formatSigned, parseDecimal, signClass } from '../utils.js';
+import { EditorMercados } from './Mercados.jsx';
+import { ESTADOS, MERCADOS, hoyISO, formatEur, formatSigned, parseDecimal, signClass } from '../utils.js';
 
-const VACIO = { partido: '', cuota: '', importe: '', estado: 'pendiente', retirado: '' };
+const VACIO = {
+  partido: '', cuota: '', importe: '', estado: 'pendiente', retirado: '', mercado: '',
+  selecciones: [{ mercado: '', partido: null }], // un mercado en blanco, listo para escribir
+};
 
 const aTexto = (n) => (n == null ? '' : String(n).replace('.', ','));
 
@@ -15,6 +19,8 @@ function aFormulario(a, fecha) {
     fecha: a.fecha,
     estado: a.estado,
     retirado: aTexto(a.retirado),
+    mercado: a.mercado ?? '',
+    selecciones: a.selecciones ?? [],
   };
 }
 
@@ -58,6 +64,9 @@ export default function ApuestaForm({
     e.preventDefault();
     if (!valido || guardando) return;
     setGuardando(true);
+    const selecciones = form.selecciones
+      .map((s) => ({ ...s, mercado: s.mercado.trim() }))
+      .filter((s) => s.mercado);
     const { error } = await onGuardar({
       fecha: form.fecha,
       partido: form.partido.trim(),
@@ -65,6 +74,8 @@ export default function ApuestaForm({
       importe: Math.round(importe * 100) / 100,
       estado: form.estado,
       retirado: esCashout ? Math.round(retirado * 100) / 100 : null,
+      mercado: form.mercado || null,
+      selecciones: selecciones.length > 0 ? selecciones : null,
     });
     setGuardando(false);
     if (error) {
@@ -90,6 +101,15 @@ export default function ApuestaForm({
         />
       </label>
 
+      <EditorMercados
+        selecciones={form.selecciones}
+        onCambiar={(selecciones) => {
+          setOk(false);
+          setError('');
+          setForm((f) => ({ ...f, selecciones }));
+        }}
+      />
+
       <div className="row">
         <label>
           Cuota
@@ -112,6 +132,16 @@ export default function ApuestaForm({
           />
         </label>
       </div>
+
+      <label>
+        Tipo de apuesta (opcional)
+        <select value={form.mercado} onChange={set('mercado')}>
+          <option value="">Sin tipo</option>
+          {Object.entries(MERCADOS).map(([k, v]) => (
+            <option key={k} value={k}>{v}</option>
+          ))}
+        </select>
+      </label>
 
       <div className="row">
         <label>

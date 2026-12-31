@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import CashoutModal from './CashoutModal.jsx';
 import EditarApuestaModal from './EditarApuestaModal.jsx';
+import { ListaMercados } from './Mercados.jsx';
 import { ESTADOS, balanceApuesta, formatEur, formatSigned, signClass } from '../utils.js';
 
 /** Lista de apuestas con cambio de estado, edición, cashout y borrado. */
@@ -22,7 +23,14 @@ export default function ListaApuestas({ lista, onActualizar, onEliminar, mostrar
           return (
             <li key={a.id} className="apuesta">
               <div className="ap-main">
-                <span className="ap-partido">{a.partido}</span>
+                {a.selecciones?.length > 0 ? (
+                  <details className="ap-desplegable">
+                    <summary className="ap-partido">{a.partido}</summary>
+                    <ListaMercados selecciones={a.selecciones} />
+                  </details>
+                ) : (
+                  <span className="ap-partido">{a.partido}</span>
+                )}
                 <span className="ap-sub">
                   {mostrarFecha && `${dd}/${mm} · `}cuota {a.cuota.toFixed(2)} · {formatEur(a.importe)}
                 </span>

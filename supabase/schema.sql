@@ -19,6 +19,12 @@ create table if not exists public.apuestas (
                 constraint apuestas_estado_check
                 check (estado in ('pendiente', 'ganada', 'perdida', 'cashout')),
   retirado    numeric(10, 2),  -- importe cobrado si se cerró con cashout
+  mercado     text             -- tipo de apuesta; null = sin clasificar
+                constraint apuestas_mercado_check
+                check (mercado is null or char_length(mercado) between 1 and 30),
+  selecciones jsonb            -- mercados apostados [{mercado, partido}]; null = sin mercados
+                constraint apuestas_selecciones_check
+                check (selecciones is null or jsonb_typeof(selecciones) = 'array'),
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now(),
   constraint apuestas_retirado_check check (
@@ -26,7 +32,7 @@ create table if not exists public.apuestas (
     or (estado <> 'cashout' and retirado is null)
   )
 );
--- Si la tabla ya existía de antes, ejecuta también migrations/002_cashout.sql
+-- Si la tabla ya existía de antes, ejecuta también los archivos de migrations/ en orden
 
 comment on table  public.apuestas         is 'Apuestas de cada usuario';
 comment on column public.apuestas.cuota   is 'Cuota decimal (ej. 1.850)';
