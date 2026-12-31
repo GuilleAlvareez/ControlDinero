@@ -383,11 +383,12 @@ button.cal-cell:active { filter: brightness(1.25); }
 .mercado-fila input { flex: 1; min-width: 0; }
 
 /* ---------- Apuesta desde captura ---------- */
-.subir-captura { display: flex; flex-direction: column; gap: 10px; max-width: 480px; margin-bottom: 16px; }
-.subir-captura .btn-secundario { font-weight: 600; border-color: var(--accent); }
-.subir-captura .btn-secundario:disabled { opacity: 0.6; cursor: progress; }
-.separador { display: flex; align-items: center; gap: 10px; margin: 6px 0 0; color: var(--muted); font-size: 0.8rem; }
-.separador::before, .separador::after { content: ''; flex: 1; border-top: 1px solid var(--border); }
+.subir-captura { display: flex; flex-direction: column; gap: 10px; max-width: 480px; }
+.subir-captura + .form { margin-top: 20px; }
+.btn-captura { font-weight: 600; border-color: var(--accent); }
+.btn-captura:disabled { opacity: 0.6; cursor: progress; }
+.pendientes .stats-titulo { margin: 24px 0 10px; }
+.pendientes .apuesta:first-child { border-top: none; }
 .captura {
   padding: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
   background: var(--panel-2); height: 130px; flex: none; cursor: zoom-in;

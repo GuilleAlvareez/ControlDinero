@@ -82,7 +82,14 @@ function Principal({ user }) {
           <p className="empty">Cargando apuestas…</p>
         ) : (
           <>
-            {tab === 'nueva' && <NuevaApuesta onAñadir={añadir} />}
+            {tab === 'nueva' && (
+              <NuevaApuesta
+                apuestas={apuestas}
+                onAñadir={añadir}
+                onActualizar={actualizar}
+                onEliminar={eliminar}
+              />
+            )}
             {tab === 'meses' && (
               <ApuestasPorMes apuestas={apuestas} onActualizar={actualizar} onEliminar={eliminar} />
             )}

@@ -36,19 +36,15 @@ export default function ApuestaForm({
   textoBoton,
   onGuardar,
   onCancelar,
-  limpiarAlGuardar = false,
-  mensajeOk,
   className = 'form',
   children,
   ...rest
 }) {
   const [form, setForm] = useState(() => aFormulario(inicial, fechaInicial));
-  const [ok, setOk] = useState(false);
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);
 
   const set = (campo) => (e) => {
-    setOk(false);
     setError('');
     setForm((f) => ({ ...f, [campo]: e.target.value }));
   };
@@ -78,12 +74,7 @@ export default function ApuestaForm({
       selecciones: selecciones.length > 0 ? selecciones : null,
     });
     setGuardando(false);
-    if (error) {
-      setError(`No se pudo guardar: ${error}`);
-      return;
-    }
-    if (limpiarAlGuardar) setForm({ ...VACIO, fecha: form.fecha });
-    if (mensajeOk) setOk(true);
+    if (error) setError(`No se pudo guardar: ${error}`);
   };
 
   return (
@@ -104,7 +95,6 @@ export default function ApuestaForm({
       <EditorMercados
         selecciones={form.selecciones}
         onCambiar={(selecciones) => {
-          setOk(false);
           setError('');
           setForm((f) => ({ ...f, selecciones }));
         }}
@@ -196,7 +186,6 @@ export default function ApuestaForm({
           {guardando ? 'Guardando…' : textoBoton}
         </button>
       )}
-      {ok && <p className="ok">✓ {mensajeOk}</p>}
       {error && <p className="error" role="alert">{error}</p>}
     </form>
   );

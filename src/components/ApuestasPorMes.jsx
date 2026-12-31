@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import ListaApuestas from './ListaApuestas.jsx';
-import { MESES, sumaBalance, formatEur, formatSigned, signClass } from '../utils.js';
+import { MESES, hoyISO, sumaBalance, formatEur, formatSigned, signClass } from '../utils.js';
 
 export default function ApuestasPorMes({ apuestas, onActualizar, onEliminar }) {
-  const [abiertos, setAbiertos] = useState({});
+  const [abiertos, setAbiertos] = useState(() => ({ [hoyISO().slice(0, 7)]: true })); // mes actual abierto
 
   // Agrupa por "YYYY-MM", meses más recientes primero
   const grupos = useMemo(() => {
@@ -22,7 +22,7 @@ export default function ApuestasPorMes({ apuestas, onActualizar, onEliminar }) {
   }, [apuestas]);
 
   if (grupos.length === 0) {
-    return <p className="empty">Aún no hay apuestas. Añade una desde la pestaña «Añadir apuesta».</p>;
+    return <p className="empty">Aún no hay apuestas. Añade una desde la pestaña «Añadir».</p>;
   }
 
   const toggle = (k) => setAbiertos((s) => ({ ...s, [k]: !s[k] }));
